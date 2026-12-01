@@ -2,21 +2,28 @@ import React, { useMemo, useState } from 'react'
 import { useStore } from './store'
 import { analyze, rp, monthName } from './logic'
 import { Ring, Bars } from './ui'
+import Transactions from './Transactions'
+import AddSheet from './AddSheet'
 
 const TABS = [
-  { id: 'home', icon: '🏠', label: 'Home' }
+  { id: 'home', icon: '🏠', label: 'Home' },
+  { id: 'tx', icon: '🧾', label: 'Transaksi' }
 ]
 
 export default function App() {
   const [state, dispatch] = useStore()
   const [tab, setTab] = useState('home')
+  const [adding, setAdding] = useState(false)
   const a = useMemo(() => analyze(state), [state])
 
   return (
     <div className="app">
       <main className="screen">
         {tab === 'home' && <Home a={a} state={state} dispatch={dispatch} />}
+        {tab === 'tx' && <Transactions state={state} dispatch={dispatch} />}
       </main>
+      <button className="fab" aria-label="Tambah transaksi" onClick={() => setAdding(true)}>+</button>
+      {adding && <AddSheet onClose={() => setAdding(false)} onSave={(tx) => dispatch({ type: 'add', tx })} />}
       <nav className="tabs">
         {TABS.map((t) => (
           <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>
