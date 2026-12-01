@@ -4,10 +4,14 @@ import { analyze, rp, monthName } from './logic'
 import { Ring, Bars } from './ui'
 import Transactions from './Transactions'
 import AddSheet from './AddSheet'
+import Budgets from './Budgets'
+import Goals from './Goals'
 
 const TABS = [
   { id: 'home', icon: '🏠', label: 'Home' },
-  { id: 'tx', icon: '🧾', label: 'Transaksi' }
+  { id: 'tx', icon: '🧾', label: 'Transaksi' },
+  { id: 'bud', icon: '🎯', label: 'Budget' },
+  { id: 'goal', icon: '🐷', label: 'Tabungan' }
 ]
 
 export default function App() {
@@ -21,6 +25,8 @@ export default function App() {
       <main className="screen">
         {tab === 'home' && <Home a={a} state={state} dispatch={dispatch} />}
         {tab === 'tx' && <Transactions state={state} dispatch={dispatch} />}
+        {tab === 'bud' && <Budgets a={a} state={state} dispatch={dispatch} />}
+        {tab === 'goal' && <Goals state={state} dispatch={dispatch} />}
       </main>
       <button className="fab" aria-label="Tambah transaksi" onClick={() => setAdding(true)}>+</button>
       {adding && <AddSheet onClose={() => setAdding(false)} onSave={(tx) => dispatch({ type: 'add', tx })} />}
