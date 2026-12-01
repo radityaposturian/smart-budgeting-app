@@ -124,7 +124,13 @@ export function analyze(state, now = new Date()) {
   const limit = budgetTotal || income || 0
   const remaining = limit - spent
   const safePerDay = limit ? Math.max(0, remaining) / left : 0
-  const forecast = day > 0 ? (spent / day) * dim : 0
+  // Pengeluaran tetap (kategori tagihan + langganan yang berulang antar bulan) tidak boleh
+  // dilinearkan; hanya pengeluaran variabel yang diproyeksikan ke sisa hari.
+  const recurring = new Set(recurringKeys(tx))
+  const isFixed = (t) => t.cat === 'tagihan' || recurring.has(t.note.toLowerCase() + '|' + t.amount)
+  const fixedSpent = cur.filter((t) => t.type === 'expense' && isFixed(t)).reduce((s, t) => s + t.amount, 0)
+  const variableSpent = spent - fixedSpent
+  const forecast = spent + (day > 0 ? (variableSpent / day) * (dim - day) : 0)
 
   // pengeluaran per hari (bulan ini)
   const daily = Array.from({ length: dim }, (_, i) => {
@@ -158,7 +164,7 @@ export function analyze(state, now = new Date()) {
     score -= over * 6
   }
   if (income > 0) { const sr = (income - spent) / income; score += Math.max(-10, Math.min(10, sr * 20)) }
-  score = Math.round(Math.max(5, Math.min(100, score)))
+  score = tx.length || budgetTotal ? Math.round(Math.max(5, Math.min(100, score))) : null
 
   // insight
   const insights = []
@@ -185,16 +191,24 @@ export function analyze(state, now = new Date()) {
   const subs = detectRecurring(tx)
   if (subs.length) insights.push({ tone: 'info', icon: '🔁', title: 'Langganan terdeteksi', text: `${subs.slice(0, 3).map((s) => s.note).join(', ')} — total ±${rp(subs.reduce((a, s) => a + s.amount, 0), true)}/bulan.` })
 
+  if (!insights.length)
+    insights.push({ tone: 'info', icon: '🌱', title: 'Awal bulan yang bersih', text: 'Belum ada pengeluaran bulan ini. Batas harianmu dihitung dari budget yang kamu atur.' })
+
   return { key, income, spent, remaining, limit, safePerDay, forecast, byCat, prevByCat, daily, last7, streak, score, insights, day, dim, left, budgetTotal, prevSpent, dailyBudget }
 }
 
-function detectRecurring(tx) {
+// Kunci "catatan|nominal" untuk pengeluaran yang muncul di >= 2 bulan berbeda.
+function recurringKeys(tx) {
   const map = {}
   tx.filter((t) => t.type === 'expense').forEach((t) => {
     const k = t.note.toLowerCase() + '|' + t.amount
     ;(map[k] ||= new Set()).add(monthKey(t.date))
   })
-  return Object.entries(map).filter(([, s]) => s.size >= 2).map(([k]) => {
+  return Object.entries(map).filter(([, s]) => s.size >= 2).map(([k]) => k)
+}
+
+function detectRecurring(tx) {
+  return recurringKeys(tx).map((k) => {
     const [note, amount] = k.split('|'); return { note: note[0].toUpperCase() + note.slice(1), amount: +amount }
   })
 }
@@ -203,7 +217,7 @@ function detectRecurring(tx) {
 export function demoData() {
   const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const d = now.getDate()
   const tx = []
-  const add = (type, amount, cat, note, date) => tx.push({ id: uid(), type, amount, cat, note, date: iso(date) })
+  const add = (type, amount, cat, note, date) => { if (date <= now) tx.push({ id: uid(), type, amount, cat, note, date: iso(date) }) }
   for (const off of [-1, 0]) {
     const base = new Date(y, m + off, 1)
     add('income', 9500000, 'gaji', 'Gaji bulanan', new Date(y, m + off, 1))
