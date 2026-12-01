@@ -47,33 +47,59 @@ export const dayLabel = (s) => {
 }
 
 // ---------- Smart parser: "makan siang 35rb kemarin" ----------
+const UNIT_MULT = { juta: 1e6, jt: 1e6, m: 1e6, ribu: 1e3, rb: 1e3, k: 1e3 }
+const THOUSAND_UNITS = new Set(['rb', 'k', 'ribu'])
+
+// Mengubah teks angka + satuan menjadi nilai rupiah.
+// Aturan: koma = desimal; titik dengan tepat 3 digit di belakangnya = pemisah ribuan
+// (kecuali satuan juta, mis. "1.500jt" tetap desimal); selain itu titik = desimal.
+function toAmount(raw, unit) {
+  let s = raw
+  if (/^\d{1,3}(\.\d{3})+$/.test(s) && (!unit || THOUSAND_UNITS.has(unit))) s = s.replace(/\./g, '')
+  else if (/^\d{1,3}([.,]\d{3})+$/.test(s) && !unit) s = s.replace(/[.,]/g, '')
+  else if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.')
+  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '')
+  const n = parseFloat(s)
+  return isFinite(n) ? Math.round(n * (UNIT_MULT[unit] || 1)) : NaN
+}
+
+// Keyword pendek (<=3 huruf) harus kata utuh; keyword panjang boleh berimbuhan di belakang
+// ("makan" cocok "makanan", tapi "rs" tidak cocok "kursus").
+function hasKeyword(text, kw) {
+  const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const re = new RegExp(`(^|[^a-z0-9])${esc}${kw.length <= 3 ? '($|[^a-z0-9])' : ''}`)
+  return re.test(text)
+}
+
 export function parseQuick(text) {
   const t = text.toLowerCase().trim()
   if (!t) return null
-  const m = t.match(/(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k|m)?\b/)
-  if (!m) return null
-  let raw = m[1]; const unit = m[2]
-  let num
-  if (unit) num = parseFloat(raw.replace(/\./g, '').replace(',', '.'))
-  else num = parseFloat(raw.replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'))
-  if (!isFinite(num)) return null
-  const mult = { juta: 1e6, jt: 1e6, m: 1e6, ribu: 1e3, rb: 1e3, k: 1e3 }[unit] || 1
-  const amount = Math.round(num * mult)
-  if (amount <= 0) return null
+
+  const found = []
+  for (const m of t.matchAll(/(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k|m)?(?![a-z0-9])/g)) {
+    const amount = toAmount(m[1], m[2])
+    if (isFinite(amount) && amount > 0) found.push({ amount, unit: m[2], text: m[0], index: m.index })
+  }
+  if (!found.length) return null
+  // Angka bersatuan (rb/jt/k) lebih meyakinkan daripada angka biasa ("2 bulan"); lalu ambil yang terbesar.
+  const pool = found.some((f) => f.unit) ? found.filter((f) => f.unit) : found
+  const pick = pool.reduce((a, b) => (b.amount > a.amount ? b : a))
+  const amount = pick.amount
 
   let date = today()
   if (/\bkemarin\b/.test(t)) date = iso(Date.now() - 864e5)
   else if (/\blusa\b/.test(t)) date = iso(Date.now() - 2 * 864e5)
 
-  let note = t.replace(m[0], ' ').replace(/\b(kemarin|lusa|hari ini|tadi)\b/g, ' ').replace(/\s+/g, ' ').trim()
+  let note = (t.slice(0, pick.index) + ' ' + t.slice(pick.index + pick.text.length))
+    .replace(/\b(kemarin|lusa|hari ini|tadi)\b/g, ' ').replace(/\s+/g, ' ').trim()
   note = note ? note[0].toUpperCase() + note.slice(1) : ''
 
-  const isIncome = Object.values(INCOME_CATS).some((c) => c.kw.some((k) => new RegExp(`\\b${k}\\b`).test(t))) &&
+  const isIncome = Object.values(INCOME_CATS).some((c) => c.kw.some((k) => hasKeyword(t, k))) &&
     !/\b(beli|bayar|bayarin)\b/.test(t)
   const type = isIncome ? 'income' : 'expense'
   const table = type === 'income' ? INCOME_CATS : EXPENSE_CATS
   let cat = 'lainnya'
-  for (const [id, c] of Object.entries(table)) if (c.kw.some((k) => t.includes(k))) { cat = id; break }
+  for (const [id, c] of Object.entries(table)) if (c.kw.some((k) => hasKeyword(t, k))) { cat = id; break }
   return { type, amount, cat, note: note || catInfo(type, cat).label, date }
 }
 
