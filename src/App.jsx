@@ -43,12 +43,12 @@ export default function App() {
 
 function Home({ a, state, dispatch }) {
   const used = a.limit ? a.spent / a.limit : 0
-  const scoreTone = a.score >= 75 ? 'good' : a.score >= 50 ? 'warn' : 'bad'
+  const scoreTone = a.score == null ? '' : a.score >= 75 ? 'good' : a.score >= 50 ? 'warn' : 'bad'
   return (
     <>
       <header className="top">
         <div><small>{monthName(a.key)}</small><h1>Duitin</h1></div>
-        <div className={'score ' + scoreTone} title="Skor kesehatan keuangan">{a.score}</div>
+        <div className={'score ' + scoreTone} title="Skor kesehatan keuangan">{a.score ?? '—'}</div>
       </header>
 
       <section className="card hero">
