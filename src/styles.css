@@ -45,3 +45,11 @@ details summary{color:var(--mut);cursor:pointer;padding:4px 0}.form{display:grid
 .x{background:none;border:0;color:var(--mut);font-size:22px;padding:0 4px}
 .empty{color:var(--mut);text-align:center;padding:30px 0}
 @keyframes up{from{transform:translateY(40px);opacity:0}}@keyframes fade{from{opacity:0}}
+
+.bud{padding:13px 14px;border-bottom:1px solid var(--line);display:grid;gap:8px;cursor:pointer}.bud:last-child{border:0}
+.dot.sm{width:28px;height:28px;border-radius:9px;font-size:15px;display:inline-grid;vertical-align:middle;margin-right:6px}
+.track{height:8px;background:var(--bg);border-radius:8px;overflow:hidden}.track i{display:block;height:100%;border-radius:8px;transition:width .7s}
+.track i.good{background:var(--good)}.track i.warn{background:var(--warn)}.track i.bad{background:var(--bad)}
+.goal{display:flex;gap:16px;align-items:center}.goal .grow{display:grid;gap:4px;flex:1}
+.acts{display:flex;gap:8px;margin-top:6px}.pill{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px}
+.icons{display:flex;gap:6px;flex-wrap:wrap}.icons button{font-size:22px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}.icons button.on{border-color:var(--pri)}
