@@ -218,20 +218,31 @@ export function demoData() {
   const now = new Date(); const y = now.getFullYear(), m = now.getMonth(); const d = now.getDate()
   const tx = []
   const add = (type, amount, cat, note, date) => { if (date <= now) tx.push({ id: uid(), type, amount, cat, note, date: iso(date) }) }
-  for (const off of [-1, 0]) {
+  const r = (n) => Math.floor(Math.random() * n)
+  // 3 tahun riwayat: gaji & harga naik tiap tahun, ada THR, belanja akhir tahun, liburan.
+  for (let off = -35; off <= 0; off++) {
     const base = new Date(y, m + off, 1)
-    add('income', 9500000, 'gaji', 'Gaji bulanan', new Date(y, m + off, 1))
-    add('expense', 1500000, 'tagihan', 'Kos', new Date(y, m + off, 2))
-    add('expense', 186000, 'hiburan', 'Netflix', new Date(y, m + off, 3))
-    add('expense', 350000, 'tagihan', 'Internet', new Date(y, m + off, 4))
-    const last = off === 0 ? d : daysInMonth(y, m - 1)
+    const by = base.getFullYear(), bm = base.getMonth()
+    const age = Math.floor((off + 35) / 12) // 0, 1, 2
+    const grow = 1 + age * 0.1
+    const round = (v) => Math.round(v / 1000) * 1000
+    add('income', [7500000, 8500000, 9500000][age], 'gaji', 'Gaji bulanan', new Date(by, bm, 1))
+    if (bm === 2) add('income', [7500000, 8500000, 9500000][age], 'bonus', 'THR', new Date(by, bm, 20))
+    if (off % 4 === 0) add('income', 500000 + r(20) * 100000, 'sampingan', 'Freelance desain', new Date(by, bm, 15))
+    add('expense', [1200000, 1350000, 1500000][age], 'tagihan', 'Kos', new Date(by, bm, 2))
+    add('expense', 186000, 'hiburan', 'Netflix', new Date(by, bm, 3))
+    add('expense', 350000, 'tagihan', 'Internet', new Date(by, bm, 4))
+    if (bm === 11) add('expense', round((900000 + r(900) * 1000) * grow), 'belanja', 'Belanja akhir tahun', new Date(by, bm, 12))
+    if (bm === 6) add('expense', round((1500000 + r(1500) * 1000) * grow), 'hiburan', 'Liburan', new Date(by, bm, 18))
+    if (bm === 7) add('expense', 2500000, 'pendidikan', 'UKT', new Date(by, bm, 10))
+    const last = off === 0 ? d : daysInMonth(by, bm)
     for (let i = 5; i <= last; i++) {
-      const dt = new Date(base.getFullYear(), base.getMonth(), i)
-      const r = (n) => Math.floor(Math.random() * n)
-      add('expense', 18000 + r(30) * 1000, 'makan', ['Sarapan', 'Makan siang', 'Kopi', 'Makan malam'][r(4)], dt)
-      if (i % 2 === 0) add('expense', 12000 + r(25) * 1000, 'transport', ['Grab', 'KRL', 'Bensin'][r(3)], dt)
-      if (i % 7 === 0) add('expense', 90000 + r(300) * 1000, 'belanja', ['Shopee', 'Baju', 'Skincare'][r(3)], dt)
-      if (i % 11 === 0) add('expense', 60000 + r(150) * 1000, 'hiburan', ['Bioskop', 'Game', 'Nongkrong'][r(3)], dt)
+      const dt = new Date(by, bm, i)
+      add('expense', round((18000 + r(30) * 1000) * grow), 'makan', ['Sarapan', 'Makan siang', 'Kopi', 'Makan malam'][r(4)], dt)
+      if (i % 2 === 0) add('expense', round((12000 + r(25) * 1000) * grow), 'transport', ['Grab', 'KRL', 'Bensin'][r(3)], dt)
+      if (i % 7 === 0) add('expense', round((90000 + r(300) * 1000) * grow), 'belanja', ['Shopee', 'Baju', 'Skincare'][r(3)], dt)
+      if (i % 11 === 0) add('expense', round((60000 + r(150) * 1000) * grow), 'hiburan', ['Bioskop', 'Game', 'Nongkrong'][r(3)], dt)
+      if (i === 23 && off % 3 === 0) add('expense', round((80000 + r(200) * 1000) * grow), 'kesehatan', ['Apotek', 'Dokter', 'Vitamin'][r(3)], dt)
     }
   }
   return {

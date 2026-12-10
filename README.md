@@ -9,6 +9,9 @@ Aplikasi budgeting berbahasa Indonesia yang bisa di-install di HP (PWA) dan jala
 - **Insight pintar**: budget hampir habis atau lewat, kategori terbesar, perbandingan dengan bulan lalu, streak hari hemat, langganan terdeteksi.
 - **Skor kesehatan keuangan** 0-100 (kosong sampai ada data).
 - **Budget per kategori** dan **target tabungan** dengan progres.
+- **Tanya Duitin**: tanya pakai bahasa sehari-hari ("boros di mana?", "bisa beli HP 3jt?", "tips hemat"). Niat dikenali dengan pola kata dan semua angka dihitung dari data di perangkat (`src/advisor.js`). Kalau browser punya model bahasa bawaan (Chrome Prompt API), ada opsi eksperimental untuk merapikan kalimat jawabannya (`src/ai.js`).
+- **Kategori yang belajar**: kalau kata kunci tidak dikenali, kategori ditebak dengan Naive Bayes yang dilatih dari riwayat transaksi pengguna sendiri; koreksi kategori di preview jadi data latih berikutnya (`src/ml.js`).
+- **Ringkasan AI harian**, **input suara** (Web Speech API, id-ID), **urungkan hapus**, **cadangan/pulihkan JSON**, plus animasi (angka berhitung, confetti saat target tercapai, aurora). Animasi mati otomatis bila sistem meminta *reduce motion*.
 
 ## Menjalankan
 ```bash
