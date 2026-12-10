@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { EXPENSE_CATS, rp } from './logic'
+import { MoneyInput } from './ui'
 
 export default function Budgets({ a, state, dispatch }) {
   const [editing, setEditing] = useState(null)
@@ -33,8 +34,8 @@ export default function Budgets({ a, state, dispatch }) {
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="grab" />
             <h2>Budget {EXPENSE_CATS[editing].label}</h2>
-            <input className="inp big" autoFocus inputMode="numeric" placeholder="Nominal per bulan (Rp)" value={val}
-              onChange={(e) => setVal(e.target.value.replace(/\D/g, ''))} onKeyDown={(e) => e.key === 'Enter' && commit()} />
+            <MoneyInput className="inp big" autoFocus placeholder="Nominal per bulan" value={val}
+              onChange={setVal} onKeyDown={(e) => e.key === 'Enter' && commit()} />
             <button className="btn" onClick={commit}>Simpan</button>
           </div>
         </div>

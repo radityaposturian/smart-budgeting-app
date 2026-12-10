@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Duitin — Penjelasan Aplikasi</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 18mm; }
+  :root { --ink:#1b1b2f; --mut:#5d5d78; --pri:#6a4cf0; --good:#0f9e78; --line:#e3e1f0; --soft:#f5f3fd; }
+  * { box-sizing: border-box; }
+  body { font: 10.5pt/1.55 "Segoe UI", system-ui, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 30pt; margin: 0; letter-spacing: -1px; }
+  h2 { font-size: 16pt; margin: 22px 0 8px; color: var(--pri); border-bottom: 2px solid var(--line); padding-bottom: 4px; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 4px 0 8px; }
+  ul, ol { margin: 4px 0 8px; padding-left: 20px; } li { margin: 2px 0; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 9.6pt; break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); }
+  tr { break-inside: avoid; }
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; gap: 14px; break-after: page;
+    background: linear-gradient(150deg, #0b0b1a, #241a5c 60%, #0e4d42); color: #fff; margin: -16mm -15mm 0; padding: 0 22mm; }
+  .cover h1 { font-size: 54pt; background: linear-gradient(90deg,#fff,#b7a6ff,#19d3a2); -webkit-background-clip: text; color: transparent; }
+  .cover .sub { font-size: 16pt; opacity: .9; }
+  .cover .meta { font-size: 10pt; opacity: .75; margin-top: 30px; line-height: 1.8; }
+  .cover .pills span { display: inline-block; border: 1px solid #ffffff55; border-radius: 99px; padding: 4px 12px; margin: 3px 4px 3px 0; font-size: 10pt; }
+  .box { background: var(--soft); border-left: 4px solid var(--pri); border-radius: 8px; padding: 10px 14px; margin: 8px 0 12px; break-inside: avoid; }
+  .box.good { border-color: var(--good); background: #eefaf6; }
+  .box.warn { border-color: #e0a800; background: #fff8e6; }
+  .shots { display: flex; gap: 12px; justify-content: center; margin: 10px 0 6px; break-inside: avoid; }
+  .shots figure { margin: 0; text-align: center; font-size: 8.5pt; color: var(--mut); }
+  .shots img { height: 300px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 4px 14px #0002; }
+  .shots.tall img { height: 360px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; break-inside: avoid; }
+  .card b { color: var(--pri); }
+  .flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 9.5pt; margin: 8px 0; }
+  .flow span { background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+  .flow i { color: var(--mut); font-style: normal; }
+  .pb { break-before: page; }
+  small, .mut { color: var(--mut); }
+  a { color: var(--pri); }
+  .cover a { color: #b7f5e3; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div style="font-size:46pt">💜</div>
+  <h1>Duitin</h1>
+  <div class="sub">Smart Budgeting — aplikasi pengatur uang berbahasa Indonesia<br>yang bisa di-install di HP, jalan offline, dan datanya tetap di perangkatmu.</div>
+  <div class="pills"><span>Catat pakai kalimat & suara</span><span>Asisten "Tanya Duitin"</span><span>Riwayat 1–5 tahun</span><span>Recap tahunan</span><span>PWA offline</span></div>
+  <div class="meta">
+    Dokumen penjelasan lengkap aplikasi<br>
+    Mata kuliah COMP6100001 — Software Engineering (Project AOL)<br>
+    Versi: branch <code style="background:#ffffff22;color:#fff">feat/ai-and-effects</code>, 10 Desember 2026<br>
+    🌐 Aplikasi live: <a href="https://smart-budgeting-app-psi.vercel.app">https://smart-budgeting-app-psi.vercel.app</a><br>
+    💻 GitHub: <a href="https://github.com/radityaposturian/smart-budgeting-app">https://github.com/radityaposturian/smart-budgeting-app</a>
+  </div>
+</section>
+
+<h2>1. Ringkasan</h2>
+<p><b>Duitin</b> membantu orang mencatat pemasukan dan pengeluaran secepat mengetik chat, lalu menerjemahkan catatan itu jadi keputusan sehari-hari: <i>"hari ini aku aman jajan berapa?"</i>. Di atas itu, Duitin menyimpan riwayat bertahun-tahun supaya pengguna bisa melihat pola jangka panjang: tahun mana paling hemat, kategori mana yang terus naik, dan berapa total yang berhasil ditabung.</p>
+<div class="grid2">
+  <div class="card"><b>Masalah yang dijawab</b><br>Mencatat keuangan terasa ribet (banyak kolom), angka budget bulanan sulit diterjemahkan jadi keputusan harian, dan aplikasi biasa jarang menampilkan gambaran beberapa tahun.</div>
+  <div class="card"><b>Target pengguna</b><br>Mahasiswa dengan uang saku dan pekerja awal karier berbahasa Indonesia yang mau mencatat tanpa daftar akun dan tanpa harus selalu online.</div>
+  <div class="card"><b>Prinsip desain</b><br>Simpel tapi berkesan: satu tombol + untuk mencatat, angka penting di depan, animasi yang memberi umpan balik, bukan sekadar hiasan.</div>
+  <div class="card"><b>Privasi</b><br>Tidak ada server, akun, atau API pihak ketiga. Semua data dan semua perhitungan (termasuk fitur "AI") jalan di perangkat pengguna.</div>
+</div>
+
+<h2>2. Tampilan aplikasi</h2>
+<div class="shots tall">
+  <figure><img src="img/home.jpg"><figcaption>Home: ringkasan AI, aman/hari, skor</figcaption></figure>
+  <figure><img src="img/riwayat.jpg"><figcaption>Riwayat 3 tahun: arus kas & tabungan</figcaption></figure>
+  <figure><img src="img/chat.jpg"><figcaption>Tanya Duitin (asisten)</figcaption></figure>
+</div>
+<p class="mut" style="text-align:center">Navigasi bawah: <b>Home · Transaksi · Riwayat · Budget · Tabungan</b>, plus tombol <b>+</b> mengambang untuk mencatat.</p>
+
+<h2 class="pb">3. Fitur lengkap per layar</h2>
+
+<h3>3.1 Home — "kondisi uangku hari ini"</h3>
+<ul>
+  <li><b>Ringkasan AI hari ini</b>: kalimat singkat yang muncul dengan efek ketik, mis. "Hari ini kamu aman jajan sampai Rp166rb… Prediksi akhir bulan Rp3,1jt, masih di bawah budget." Ketuk untuk membuka asisten.</li>
+  <li><b>Aman dibelanjakan per hari</b> = sisa budget ÷ sisa hari bulan ini, ditampilkan di cincin progres beranimasi.</li>
+  <li><b>Pemasukan, pengeluaran, sisa budget</b> bulan ini dengan angka yang "berhitung" naik.</li>
+  <li><b>Skor kesehatan keuangan 0–100</b> (cincin di pojok kanan atas), dihitung dari kecepatan belanja dibanding sisa hari, prediksi akhir bulan, kategori yang lewat budget, dan rasio tabungan.</li>
+  <li><b>Grafik 7 hari terakhir</b> dan <b>Insight pintar</b> (kartu geser): prediksi boncos, kategori hampir habis/lewat budget, kategori terbesar, perbandingan dengan bulan lalu, streak hari hemat, langganan terdeteksi.</li>
+  <li>Tombol ⚙️ <b>Data & cadangan</b> dan tombol <b>Muat data contoh</b> (3 tahun data simulasi) saat aplikasi masih kosong.</li>
+</ul>
+
+<h3>3.2 Catat transaksi (tombol +)</h3>
+<ul>
+  <li><b>Catat pakai kalimat</b>: <code>makan siang 35rb</code>, <code>gaji 1,5jt</code>, <code>grab 25k kemarin</code>. Nominal, jenis (masuk/keluar), kategori, catatan, dan tanggal terdeteksi otomatis. Preview muncul sebelum disimpan.</li>
+  <li><b>Input suara</b> 🎙️: ucapkan "makan siang tiga puluh lima ribu" (Web Speech API, bahasa Indonesia).</li>
+  <li><b>Kategori yang belajar</b>: kata yang tidak ada di kamus (mis. "seblak") ditebak dari kebiasaan pengguna, dengan label "🧠 Ditebak dari kebiasaanmu (87% yakin)". Kategori bisa diganti langsung di preview, dan koreksi itu jadi bahan belajar berikutnya.</li>
+  <li><b>Isi manual</b>: pilih jenis, nominal, kategori, catatan, tanggal.</li>
+  <li><b>Pemisah ribuan otomatis</b> di semua kolom nominal: ketik <code>3000000</code> → tampil <code>Rp 3.000.000</code>.</li>
+  <li>Simpan pemasukan memicu confetti dan getar halus di HP.</li>
+</ul>
+
+<h3>3.3 Transaksi</h3>
+<div class="shots">
+  <figure><img src="img/undo.jpg"><figcaption>Hapus + tombol Urungkan</figcaption></figure>
+</div>
+<ul>
+  <li>Daftar dikelompokkan per hari, filter <b>Semua / Keluar / Masuk</b>.</li>
+  <li><b>Pencarian</b> berdasarkan catatan, kategori, atau tanggal (mis. "kopi", "transport", "2025-07"), lengkap dengan jumlah hasil dan totalnya.</li>
+  <li>Daftar dimuat bertahap (40 hari per halaman) agar tetap ringan walau berisi ribuan transaksi selama bertahun-tahun.</li>
+  <li><b>Hapus dengan Urungkan</b>: setelah menghapus, muncul notifikasi dengan tombol "Urungkan" selama 5 detik.</li>
+</ul>
+
+<h3>3.4 Budget</h3>
+<ul>
+  <li>Atur batas per kategori (Makan & Minum, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Pendidikan, Lainnya).</li>
+  <li>Progress bar berwarna: hijau aman, kuning ≥ 80%, merah lewat budget.</li>
+  <li>Total budget dipakai untuk menghitung "aman per hari", prediksi, skor, dan insight.</li>
+</ul>
+
+<h3>3.5 Tabungan</h3>
+<ul>
+  <li>Buat target (Dana Darurat, Laptop, Liburan…) dengan ikon dan nominal target.</li>
+  <li>Setor/tarik progres, cincin persentase beranimasi.</li>
+  <li><b>Confetti besar</b> dan notifikasi "🎉 Target tercapai!" saat menyentuh 100%. Hapus target juga bisa diurungkan.</li>
+</ul>
+
+<h2 class="pb">4. Fitur jangka panjang (Riwayat & Recap)</h2>
+<p>Fitur ini menjawab permintaan dosen: melihat riwayat <b>1, 2, 3 tahun, atau lebih</b>.</p>
+<div class="shots">
+  <figure><img src="img/riwayat.jpg"><figcaption>Rentang, total ditabung, grafik</figcaption></figure>
+  <figure><img src="img/tahunan.jpg"><figcaption>Kategori & ringkasan per tahun</figcaption></figure>
+</div>
+
+<h3>4.1 Tab Riwayat</h3>
+<table>
+  <tr><th style="width:28%">Bagian</th><th>Isi</th></tr>
+  <tr><td>Pilih rentang</td><td><b>1 Th · 2 Th · 3 Th · 5 Th · Semua</b>. Semua angka di layar ikut berubah.</td></tr>
+  <tr><td>Total ditabung</td><td>Pemasukan − pengeluaran selama rentang, plus total masuk, total keluar, dan rasio tabung (%).</td></tr>
+  <tr><td>Arus kas per bulan</td><td>Grafik batang hijau (masuk) dan ungu (keluar) untuk setiap bulan. Ketuk batang untuk melihat detail bulan itu.</td></tr>
+  <tr><td>Pertumbuhan tabungan</td><td>Grafik garis akumulasi tabungan dari bulan ke bulan, digambar dengan animasi.</td></tr>
+  <tr><td>Rekor</td><td>Bulan terhemat, bulan terboros, transaksi terbesar, bulan surplus beruntun, rata-rata pengeluaran per bulan, tren pengeluaran (paruh akhir vs paruh awal rentang).</td></tr>
+  <tr><td>Ke mana uangmu pergi</td><td>Bar bertumpuk + daftar persentase tiap kategori selama rentang.</td></tr>
+  <tr><td>Per tahun</td><td>Kartu tiap tahun: masuk, keluar, ditabung, kategori terbesar, rata-rata per bulan, dan perubahan dibanding tahun sebelumnya (mis. "+10% vs 2024").</td></tr>
+</table>
+
+<h3>4.2 🎬 Recap tahunan (ala story)</h3>
+<div class="shots">
+  <figure><img src="img/recap1.jpg"><figcaption>Total masuk setahun</figcaption></figure>
+  <figure><img src="img/recap2.jpg"><figcaption>Podium kategori</figcaption></figure>
+  <figure><img src="img/recap3.jpg"><figcaption>Tipe kamu + Bagikan</figcaption></figure>
+</div>
+<p>Ditekan dari tombol <b>Recap</b> di kartu tahun. Slide jalan otomatis dengan garis progres di atas; ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Isinya: total masuk & keluar, jumlah hari belanja, podium 3 kategori terbesar, kebiasaan paling sering, bulan terbaik & terboros, transaksi terbesar, lalu <b>"tipe kamu"</b> berdasarkan rasio tabung (🦉 Si Penabung Ulung ≥ 30%, ⚖️ Si Seimbang ≥ 10%, 🎈 Si Pas-pasan, 🔥 Si Royal) dengan confetti dan tombol <b>Bagikan</b>.</p>
+
+<h2 class="pb">5. Unsur "AI" — cara kerjanya (jujur)</h2>
+<div class="box warn"><b>Tidak memakai API AI berbayar.</b> Tidak ada API key, tidak ada server, tidak ada data yang dikirim ke penyedia AI. Ini disengaja agar data keuangan tetap di perangkat, gratis, dan bisa jalan offline.</div>
+<table>
+  <tr><th style="width:22%">Fitur</th><th style="width:40%">Cara kerja</th><th>Sifat</th></tr>
+  <tr><td>Kategori yang belajar</td><td>Algoritma <b>Naive Bayes</b> (machine learning klasik) yang dilatih dari catatan transaksi pengguna sendiri. Dipakai saat kata kunci tidak mengenali kategori.</td><td><b>Machine learning sungguhan</b>, berjalan di perangkat. File <code>src/ml.js</code>.</td></tr>
+  <tr><td>Tanya Duitin</td><td>Pertanyaan dikenali niatnya dengan pola kata (boros, bisa beli, prediksi, tips, target, skor, tahun lalu…), lalu jawabannya <b>dihitung</b> dari data.</td><td>Berbasis aturan (rule-based). Angkanya selalu benar karena tidak dikarang. File <code>src/advisor.js</code>.</td></tr>
+  <tr><td>Ringkasan AI harian</td><td>Kalimat template yang diisi angka hasil analitik.</td><td>Berbasis aturan.</td></tr>
+  <tr><td>Input suara</td><td>Fitur pengenalan suara bawaan browser (Web Speech API).</td><td>Disediakan browser; di Chrome diproses oleh Google.</td></tr>
+  <tr><td>AI bawaan browser (opsional)</td><td>Jika Chrome punya model bahasa di perangkat (Gemini Nano, Prompt API), pengguna bisa memilih agar jawaban dirapikan model itu. Model hanya boleh memakai angka yang sudah dihitung.</td><td>Model bahasa sungguhan, eksperimental. <b>Belum diuji</b> karena tidak tersedia di lingkungan pengujian.</td></tr>
+</table>
+<p><b>Kenapa jawaban rule-based bisa terasa pintar?</b> Pertanyaan di aplikasi budgeting cukup bisa ditebak, angkanya spesifik dan personal, dan penyajiannya (jeda "mengetik…", efek ketik) terasa seperti asisten. <b>Batasnya:</b> pertanyaan di luar pola (mis. "kenapa aku boros terus?") dijawab "belum paham", dan asisten tidak mengingat konteks pertanyaan sebelumnya.</p>
+
+<h3>Contoh pertanyaan yang bisa dijawab</h3>
+<div class="grid2">
+  <div class="card">"Bulan ini boros di mana?" → 3 kategori terbesar + %<br>"Bisa beli HP 3jt?" → aman / mepet / belum aman + lama menabung<br>"Prediksi akhir bulan gimana?"</div>
+  <div class="card">"Tips hemat dong" → saran dari datamu<br>"Makan habis berapa?" → vs budget & bulan lalu<br>"Kapan target tercapai?" · "Tahun lalu gimana?" · "Skorku berapa?"</div>
+</div>
+
+<h2>6. Efek & pengalaman pengguna</h2>
+<ul>
+  <li>Background "aurora" bergerak pelan, logo berkilau, kartu AI dengan border pelangi berputar.</li>
+  <li>Angka berhitung naik, cincin dan grafik tumbuh, kartu muncul berurutan, grafik garis tergambar.</li>
+  <li>Confetti (target tercapai, pemasukan, data contoh, akhir recap) dan getar halus (haptic) di HP.</li>
+  <li>Notifikasi kecil dengan tombol Urungkan; indikator tab aktif yang memantul.</li>
+  <li><b>Aksesibilitas</b>: semua animasi otomatis mati bila pengaturan sistem meminta "kurangi gerakan" (<i>prefers-reduced-motion</i>).</li>
+</ul>
+
+<h2 class="pb">7. Teknologi & arsitektur</h2>
+<table>
+  <tr><th style="width:28%">Lapisan</th><th>Teknologi</th></tr>
+  <tr><td>Antarmuka</td><td>React 18 (komponen fungsi + hooks), CSS murni dengan animasi, grafik SVG buatan sendiri (tanpa library grafik).</td></tr>
+  <tr><td>Build</td><td>Vite 5; hasil berupa situs statis di <code>dist/</code>.</td></tr>
+  <tr><td>PWA / offline</td><td>vite-plugin-pwa (manifest + service worker Workbox), bisa di-install ke layar utama.</td></tr>
+  <tr><td>Penyimpanan</td><td>localStorage browser, kunci <code>duitin:v1</code>.</td></tr>
+  <tr><td>Pengujian</td><td>Vitest (unit test), dijalankan juga di CI GitHub.</td></tr>
+  <tr><td>Hosting</td><td>Vercel (static hosting), deploy dari hasil build.</td></tr>
+</table>
+
+<h3>Alur data</h3>
+<div class="flow">
+  <span>Input pengguna<br><small>kalimat / suara / form</small></span><i>→</i>
+  <span>parseQuick + Naive Bayes<br><small>logic.js, ml.js</small></span><i>→</i>
+  <span>reducer state<br><small>store.js</small></span><i>→</i>
+  <span>localStorage</span><i>→</i>
+  <span>analitik<br><small>analyze · history · advisor</small></span><i>→</i>
+  <span>Layar React</span>
+</div>
+
+<h3>Struktur file utama</h3>
+<table>
+  <tr><th style="width:30%">File</th><th>Isi</th></tr>
+  <tr><td><code>src/logic.js</code></td><td>Kategori, format Rupiah, parser kalimat, analitik bulanan (<code>analyze</code>), data contoh 3 tahun.</td></tr>
+  <tr><td><code>src/longterm.js</code></td><td>Analitik jangka panjang (<code>history</code>, <code>yearRecap</code>): bulan, tahun, rekor, tren, akumulasi.</td></tr>
+  <tr><td><code>src/advisor.js</code></td><td>Asisten Tanya Duitin & ringkasan harian.</td></tr>
+  <tr><td><code>src/ml.js</code></td><td>Naive Bayes untuk kategori yang belajar.</td></tr>
+  <tr><td><code>src/ai.js</code></td><td>Penghubung opsional ke model bahasa bawaan browser.</td></tr>
+  <tr><td><code>src/store.js</code></td><td>State (reducer): tambah, hapus, pulihkan, budget, target, impor, reset.</td></tr>
+  <tr><td><code>src/fx.js</code>, <code>src/ui.jsx</code></td><td>Confetti, haptic, cincin, grafik, angka berhitung, efek ketik, input suara, input nominal.</td></tr>
+  <tr><td><code>src/*.jsx</code> (layar)</td><td>App, AddSheet, Transactions, History, Recap, Budgets, Goals, Assistant, Settings.</td></tr>
+  <tr><td><code>tests/</code></td><td>5 berkas test: parser, logika, prediksi, AI/asisten, jangka panjang.</td></tr>
+</table>
+
+<h3>Model data</h3>
+<ul>
+  <li><b>transactions</b>: <code>id, type (income/expense), amount, cat, note, date (YYYY-MM-DD)</code></li>
+  <li><b>budgets</b>: peta <code>kategori → batas per bulan</code></li>
+  <li><b>goals</b>: <code>id, name, icon, target, saved</code></li>
+</ul>
+
+<h2>8. Data, privasi & keamanan</h2>
+<ul>
+  <li>Semua data hanya ada di browser/HP pengguna. Tidak ada login, server, atau database.</li>
+  <li><b>Cadangan & pulihkan</b> (⚙️): unduh semua data sebagai file <code>.json</code>, pulihkan dari file itu (isi file divalidasi dulu), atau hapus semua data (konfirmasi dua kali, dan bisa diurungkan).</li>
+  <li>Skor dan prediksi adalah perhitungan internal, <b>bukan nasihat keuangan</b>; ini juga dinyatakan di jawaban asisten.</li>
+</ul>
+
+<h2 class="pb">9. Pengujian</h2>
+<table>
+  <tr><th>Jenis</th><th>Cakupan</th><th>Hasil</th></tr>
+  <tr><td>Unit test (Vitest)</td><td>Parser kalimat (21), logika & format (14), prediksi akhir bulan (8), asisten + Naive Bayes + urungkan + validasi cadangan (12), riwayat jangka panjang + recap + format ribuan (8)</td><td><b>63 / 63 lulus</b></td></tr>
+  <tr><td>Build produksi</td><td><code>npm run build</code> + service worker</td><td>Lulus</td></tr>
+  <tr><td>Uji di browser (ukuran HP 375×812)</td><td>Home, Tanya Duitin, hapus + urungkan, Riwayat 3 tahun, Recap sampai slide terakhir, input nominal 3.000.000</td><td>Berjalan, tanpa error di console</td></tr>
+  <tr><td>Smoke test situs live</td><td>Halaman, manifest, service worker di Vercel</td><td>HTTP 200</td></tr>
+</table>
+<div class="box warn"><b>Belum diuji:</b> instalasi PWA & mode offline di HP sungguhan, input suara dan confetti di HP sungguhan, opsi model bahasa bawaan browser, serta uji kegunaan terstruktur dengan 3–5 calon pengguna.</div>
+
+<h2>10. Batasan yang diketahui</h2>
+<ul>
+  <li>Data hanya di satu perangkat; belum ada sinkronisasi antar-HP (cadangan .json adalah solusi manual).</li>
+  <li>Parser & asisten berbasis kata kunci bahasa Indonesia; kalimat di luar pola bisa salah kategori atau tidak dipahami.</li>
+  <li>Budget berlaku sama untuk setiap bulan (belum ada riwayat budget per bulan).</li>
+  <li>Setor/tarik tabungan tidak otomatis tercatat sebagai transaksi kas.</li>
+  <li>Belum ada test otomatis untuk antarmuka (UI); alur klik dicek manual di browser.</li>
+</ul>
+
+<h2>11. Link & cara menjalankan</h2>
+<table>
+  <tr><th style="width:28%">Link</th><th>Alamat</th></tr>
+  <tr><td>Aplikasi (live)</td><td><a href="https://smart-budgeting-app-psi.vercel.app">https://smart-budgeting-app-psi.vercel.app</a></td></tr>
+  <tr><td>Kode sumber (GitHub)</td><td><a href="https://github.com/radityaposturian/smart-budgeting-app">https://github.com/radityaposturian/smart-budgeting-app</a></td></tr>
+</table>
+<p class="mut">Catatan: fitur di dokumen ini ada di branch <code>feat/ai-and-effects</code>; sampai dokumen dibuat, branch tersebut belum di-push ke GitHub.</p>
+<table>
+  <tr><th style="width:38%">Perintah</th><th>Fungsi</th></tr>
+  <tr><td><code>npm install</code></td><td>Pasang dependensi</td></tr>
+  <tr><td><code>npm run dev</code></td><td>Mode pengembangan</td></tr>
+  <tr><td><code>npm test</code></td><td>Jalankan 63 unit test</td></tr>
+  <tr><td><code>npm run build</code></td><td>Build produksi ke <code>dist/</code></td></tr>
+  <tr><td><code>vercel deploy --prebuilt --prod</code></td><td>Deploy hasil build ke Vercel (isi <code>dist/</code> disalin ke <code>.vercel/output/static</code>)</td></tr>
+</table>
+<div class="box good"><b>Coba sekarang:</b> buka <b>smart-budgeting-app-psi.vercel.app</b> di HP → menu browser → <i>Add to Home screen</i>. Di Home, tekan <b>✨ Muat data contoh</b> untuk melihat 3 tahun data simulasi, lalu buka tab <b>Riwayat</b> dan tekan <b>🎬 Recap</b>.</div>
+
+</body>
+</html>

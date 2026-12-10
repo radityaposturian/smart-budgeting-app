@@ -1,12 +1,17 @@
 import React, { useMemo, useState } from 'react'
 import { parseQuick, catInfo, EXPENSE_CATS, INCOME_CATS, rp, today } from './logic'
+import { smartCategorize } from './ml'
+import { useVoice, MicButton, MoneyInput } from './ui'
 
-export default function AddSheet({ onClose, onSave }) {
+export default function AddSheet({ onClose, onSave, history = [] }) {
   const [text, setText] = useState('')
+  const [catOverride, setCatOverride] = useState(null)
   const [manual, setManual] = useState({ type: 'expense', amount: '', cat: 'makan', note: '', date: today() })
-  const parsed = useMemo(() => parseQuick(text), [text])
+  const voice = useVoice((t) => { setText(t); setCatOverride(null) })
+  const parsed = useMemo(() => smartCategorize(parseQuick(text), history), [text, history])
+  const final = parsed && (catOverride ? { ...parsed, cat: catOverride, learned: undefined } : parsed)
 
-  const save = (tx) => { onSave(tx); onClose() }
+  const save = (tx) => { const { learned, ...clean } = tx; onSave(clean); onClose() }
   const cats = manual.type === 'income' ? INCOME_CATS : EXPENSE_CATS
   const setType = (type) => setManual({ ...manual, type, cat: type === 'income' ? 'gaji' : 'makan' })
   const manualOk = Number(manual.amount) > 0
@@ -16,20 +21,28 @@ export default function AddSheet({ onClose, onSave }) {
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="grab" />
         <h2>Catat cepat ✨</h2>
-        <input className="inp big" autoFocus value={text} onChange={(e) => setText(e.target.value)}
-          placeholder='mis. "makan siang 35rb" atau "gaji 8jt"'
-          onKeyDown={(e) => e.key === 'Enter' && parsed && save(parsed)} />
-        {parsed ? (
-          <div className="preview">
-            <span className="chip" style={{ background: catInfo(parsed.type, parsed.cat).color + '33' }}>
-              {catInfo(parsed.type, parsed.cat).icon} {catInfo(parsed.type, parsed.cat).label}
-            </span>
-            <b className={parsed.type === 'income' ? 'pos' : ''}>{parsed.type === 'income' ? '+' : '-'}{rp(parsed.amount)}</b>
-            <small>{parsed.note} · {parsed.date}</small>
-            <button className="btn" onClick={() => save(parsed)}>Simpan</button>
+        <div className="ask">
+          <input className="inp big" autoFocus value={text} onChange={(e) => { setText(e.target.value); setCatOverride(null) }}
+            placeholder={voice.on ? 'Mendengarkan… ucapkan "makan siang 35 ribu"' : 'mis. "makan siang 35rb" atau "gaji 8jt"'}
+            onKeyDown={(e) => e.key === 'Enter' && final && save(final)} />
+          <MicButton voice={voice} />
+        </div>
+        {final ? (
+          <div className="preview pop" key={final.type + final.cat + final.amount}>
+            <label className="chip pick" style={{ background: catInfo(final.type, final.cat).color + '33' }}>
+              {catInfo(final.type, final.cat).icon} {catInfo(final.type, final.cat).label} ▾
+              <select aria-label="Ganti kategori" value={final.cat} onChange={(e) => setCatOverride(e.target.value)}>
+                {Object.entries(final.type === 'income' ? INCOME_CATS : EXPENSE_CATS).map(([id, c]) =>
+                  <option key={id} value={id}>{c.icon} {c.label}</option>)}
+              </select>
+            </label>
+            {final.learned && <small className="learned">🧠 Ditebak dari kebiasaanmu ({final.learned}% yakin)</small>}
+            <b className={final.type === 'income' ? 'pos' : ''}>{final.type === 'income' ? '+' : '-'}{rp(final.amount)}</b>
+            <small>{final.note} · {final.date}</small>
+            <button className="btn" onClick={() => save(final)}>Simpan</button>
           </div>
         ) : (
-          <small>Tulis nominal pakai rb / k / jt. Kategori terdeteksi otomatis.</small>
+          <small>Tulis atau ucapkan nominal pakai rb / k / jt. Kategori terdeteksi otomatis, dan Duitin belajar dari koreksimu.</small>
         )}
 
         <details>
@@ -39,8 +52,7 @@ export default function AddSheet({ onClose, onSave }) {
               <button className={manual.type === 'expense' ? 'on' : ''} onClick={() => setType('expense')}>Pengeluaran</button>
               <button className={manual.type === 'income' ? 'on' : ''} onClick={() => setType('income')}>Pemasukan</button>
             </div>
-            <input className="inp" inputMode="numeric" placeholder="Nominal (Rp)" value={manual.amount}
-              onChange={(e) => setManual({ ...manual, amount: e.target.value.replace(/\D/g, '') })} />
+            <MoneyInput placeholder="Nominal" value={manual.amount} onChange={(v) => setManual({ ...manual, amount: v })} />
             <select className="inp" value={manual.cat} onChange={(e) => setManual({ ...manual, cat: e.target.value })}>
               {Object.entries(cats).map(([id, c]) => <option key={id} value={id}>{c.icon} {c.label}</option>)}
             </select>
